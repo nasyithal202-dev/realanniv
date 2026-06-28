@@ -1,0 +1,49 @@
+/* ============================================================
+   Responsive Rules
+   ============================================================ */
+
+/* ---- Base mobile-first sizing already in style.css; refine breakpoints ---- */
+
+@media (min-width: 480px) {
+  .countdown-number { font-size: clamp(100px, 22vw, 160px); }
+}
+
+@media (min-width: 768px) {
+  .screen { max-width: 720px; margin: 0 auto; position: relative; }
+  #app { display: flex; justify-content: center; }
+  .screen.active { box-shadow: 0 0 80px rgba(180,140,190,0.15); }
+}
+
+@media (min-width: 1024px) {
+  .screen { max-width: 480px; }
+  #app::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: var(--grad-hero);
+    z-index: -1;
+  }
+}
+
+/* Landscape phones: shrink vertical paddings, keep camera area usable */
+@media (orientation: landscape) and (max-height: 500px) {
+  .status-bar { padding: 6px 16px 2px; }
+  .countdown-number { font-size: clamp(60px, 16vw, 120px); }
+  .pose-guide-bar { padding: 6px !important; }
+}
+
+/* Small phones */
+@media (max-width: 360px) {
+  .btn { padding: 14px 24px; font-size: 15px; }
+}
+
+/* Touch-friendly target sizing everywhere */
+button, .tap-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Tablet grid tweak for editor sticker panel */
+@media (min-width: 600px) {
+  .sticker-grid { grid-template-columns: repeat(6, 1fr) !important; }
+}

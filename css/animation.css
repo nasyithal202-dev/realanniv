@@ -1,0 +1,147 @@
+/* ============================================================
+   Animation Library — floating decorations, transitions, effects
+   ============================================================ */
+
+@keyframes floatY {
+  0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+  50% { transform: translateY(-18px) rotate(var(--rot, 0deg)); }
+}
+
+@keyframes floatXY {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(8px, -14px) rotate(4deg); }
+  50% { transform: translate(-4px, -22px) rotate(-3deg); }
+  75% { transform: translate(-10px, -8px) rotate(2deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.15); }
+}
+
+@keyframes sparkleTwinkle {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1) rotate(180deg); }
+}
+
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+
+@keyframes bubbleRise {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  10% { opacity: 0.7; }
+  90% { opacity: 0.5; }
+  100% { transform: translateY(-100vh) scale(1.1); opacity: 0; }
+}
+
+.deco { animation: floatXY 7s ease-in-out infinite; }
+.deco.slow { animation-duration: 11s; }
+.deco.fast { animation-duration: 5s; }
+.deco.spin { animation: spinSlow 14s linear infinite; }
+
+/* ---- Curtain reveal transition (landing -> camera) ---- */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  pointer-events: none;
+}
+.curtain-panel {
+  flex: 1;
+  background: linear-gradient(180deg, var(--pink) 0%, var(--pink-deep) 100%);
+  box-shadow: 0 0 40px rgba(255,154,203,0.5);
+}
+.curtain-panel.left { transform-origin: left; }
+.curtain-panel.right { transform-origin: right; }
+
+/* ---- Camera flash overlay ---- */
+.flash-overlay {
+  position: fixed;
+  inset: 0;
+  background: white;
+  z-index: 150;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- Confetti / sparkle particle canvas overlay ---- */
+.fx-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  pointer-events: none;
+}
+
+/* ---- Countdown number ---- */
+.countdown-number {
+  font-family: var(--font-display);
+  font-size: clamp(80px, 28vw, 180px);
+  font-weight: 700;
+  color: white;
+  text-shadow: 0 8px 30px rgba(255,122,184,0.6), 0 2px 0 rgba(255,255,255,0.4);
+  -webkit-text-stroke: 2px rgba(255,154,203,0.4);
+}
+
+@keyframes countdownPop {
+  0% { transform: scale(0.3); opacity: 0; }
+  35% { transform: scale(1.25); opacity: 1; }
+  60% { transform: scale(0.95); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes countdownExit {
+  to { transform: scale(2.2); opacity: 0; }
+}
+
+/* ---- Shutter flash + slide effect for camera capture ---- */
+@keyframes shutterFlicker {
+  0% { opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* ---- Magnetic button hover (handled partly via JS transform) ---- */
+.magnetic {
+  transition: transform 0.18s var(--ease-out2);
+}
+
+/* ---- Page / screen transition base ---- */
+.screen-enter {
+  animation: screenEnter var(--dur-slow) var(--ease-expo) both;
+}
+@keyframes screenEnter {
+  from { opacity: 0; transform: scale(1.02); filter: blur(6px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+.screen-exit {
+  animation: screenExit var(--dur-mid) var(--ease-out2) both;
+}
+@keyframes screenExit {
+  from { opacity: 1; transform: scale(1); filter: blur(0); }
+  to { opacity: 0; transform: scale(0.98); filter: blur(6px); }
+}
+
+/* ---- Perfect text pop (kept for potential future success-state reuse) ---- */
+@keyframes perfectPop {
+  0% { transform: translate(-50%, -50%) scale(0) rotate(-8deg); opacity: 0; }
+  50% { transform: translate(-50%, -50%) scale(1.2) rotate(3deg); opacity: 1; }
+  70% { transform: translate(-50%, -50%) scale(0.95) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* ---- Reduced motion respect ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

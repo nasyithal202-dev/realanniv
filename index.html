@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>Our Cute Photobooth ❤️</title>
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/animation.css" />
+<link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ============ LANDING SCREEN ============ -->
+  <section class="screen active" id="screen-landing" style="background: var(--grad-hero);">
+    <div class="bg-decor" id="landing-decor"></div>
+
+    <div class="col center" style="flex:1; position:relative; z-index:2; padding: 24px; text-align:center; gap: 18px;">
+      <div id="landing-illustration" style="margin-bottom: 4px;"></div>
+
+      <h1 class="font-display rise-in" style="font-size: clamp(32px, 9vw, 46px); color: var(--text); line-height:1.15; text-shadow: 0 2px 0 rgba(255,255,255,0.6);">
+        Our Cute<br/>Photobooth <span style="display:inline-block;">❤️</span>
+      </h1>
+
+      <p class="text-soft rise-in" style="font-size: 16px; max-width: 320px; animation-delay: 80ms;">
+        Let's capture our happiest memories together.
+      </p>
+
+      <button class="btn magnetic rise-in" id="btn-start" style="margin-top: 18px; animation-delay: 160ms; font-size: 18px; padding: 18px 38px;">
+        📸 Start Our Memory
+      </button>
+
+      <p class="text-faint rise-in" style="font-size: 12.5px; animation-delay: 240ms;">6 frames · cute editor · instant photostrip</p>
+    </div>
+  </section>
+
+  <!-- ============ PERMISSION SCREEN ============ -->
+  <section class="screen" id="screen-permission">
+    <div class="bg-decor" id="permission-decor"></div>
+    <div class="col center" style="flex:1; padding: 28px; text-align:center; gap: 20px; position:relative; z-index:2;">
+      <div style="font-size: 64px;" class="pop-in">🤳</div>
+      <h2 style="font-size: 24px;">Nyalakan kamera kita?</h2>
+      <p class="text-soft" style="max-width: 300px; font-size: 14.5px;">
+        Kami butuh izin kamera untuk sesi foto bersama. Semua diproses langsung di perangkatmu — tidak ada yang diunggah.
+      </p>
+      <button class="btn magnetic" id="btn-grant-camera" style="margin-top: 8px;">✨ Izinkan Kamera</button>
+      <button class="btn-ghost btn" id="btn-back-from-permission" style="font-size: 14px; padding: 12px 22px;">Kembali</button>
+      <p id="permission-error" class="text-faint hidden" style="color:#c0507e; font-size: 13px; max-width: 280px;"></p>
+    </div>
+  </section>
+
+  <!-- ============ CAMERA SCREEN ============ -->
+  <section class="screen" id="screen-camera" style="background:#11090f;">
+    <div class="status-bar" style="position:absolute; top:0; left:0; right:0; z-index:6; color:white;">
+      <div class="battery-pill" style="background:rgba(255,255,255,0.18); color:white;">
+        <span class="battery-icon" style="border-color:white;"><span class="fill" style="background:white;"></span></span>
+        <span id="clock-time">--:--</span>
+      </div>
+      <div class="row" style="gap:6px; font-size:16px;">💕 <span style="font-size:13px;" id="frame-progress-label">Frame 1/6</span></div>
+    </div>
+
+    <div class="grow" style="position:relative; overflow:hidden;">
+      <video id="camera-video" autoplay playsinline muted style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform: scaleX(-1);"></video>
+      <canvas id="camera-overlay" style="position:absolute; inset:0; width:100%; height:100%;"></canvas>
+
+      <!-- face guide oval -->
+      <div id="face-guide" style="position:absolute; left:50%; top:46%; width:62%; max-width: 280px; aspect-ratio: 3/4; transform:translate(-50%,-50%); border:3px dashed rgba(255,255,255,0.55); border-radius:50%; pointer-events:none;"></div>
+
+      <!-- pose guide chip -->
+      <div class="pose-guide-bar glass-strong" style="position:absolute; top:64px; left:50%; transform:translateX(-50%); padding:10px 18px; display:flex; align-items:center; gap:8px; z-index:5;">
+        <span style="font-size:20px;" id="pose-guide-emoji">❤️</span>
+        <span style="font-size:13.5px; font-weight:600;" id="pose-guide-text">Love</span>
+      </div>
+
+      <!-- countdown overlay -->
+      <div id="countdown-overlay" class="center hidden" style="position:absolute; inset:0; z-index:10; flex-direction:column; gap: 10px;">
+        <div class="countdown-number" id="countdown-number">3</div>
+      </div>
+
+      <!-- last shot thumbnail -->
+      <div id="last-shot-thumb" class="glass" style="position:absolute; bottom:128px; right:16px; width:56px; height:74px; border-radius:14px; overflow:hidden; z-index:5; display:none; border: 2px solid white;"></div>
+
+      <div class="flash-overlay" id="flash-overlay"></div>
+    </div>
+
+    <!-- bottom controls -->
+    <div class="row" style="position:relative; z-index:6; justify-content:space-between; align-items:center; padding: 18px 24px calc(22px + var(--safe-bottom));">
+      <button class="btn-icon" id="btn-mute" title="Mute">🔊</button>
+      <button class="btn-icon" id="btn-capture" style="width:78px; height:78px; background: var(--grad-button); box-shadow: 0 0 0 5px rgba(255,255,255,0.7), var(--shadow-lift); font-size:30px;">📸</button>
+      <button class="btn-icon" id="btn-switch-camera" title="Switch camera">🔄</button>
+    </div>
+
+    <!-- frame progress dots -->
+    <div class="row center" style="gap:7px; padding-bottom: calc(14px + var(--safe-bottom)); position:relative; z-index:6;" id="frame-progress-dots"></div>
+  </section>
+
+  <!-- ============ TIMELINE PREVIEW (after 6 frames) ============ -->
+  <section class="screen" id="screen-timeline">
+    <div class="bg-decor" id="timeline-decor"></div>
+    <div class="col center" style="flex:1; gap:18px; padding:24px; position:relative; z-index:2;">
+      <h2 class="pop-in" style="font-size:22px;">Yeay! Semua foto selesai 🎉</h2>
+      <div class="row" id="timeline-strip" style="gap:8px; overflow-x:auto; max-width:100%; padding:8px;"></div>
+      <p class="text-soft" style="font-size:13.5px;">Yuk lanjut review dan hias photostrip kalian ✨</p>
+    </div>
+  </section>
+
+  <!-- ============ APPROVAL SCREEN ============ -->
+  <section class="screen" id="screen-approval">
+    <div class="bg-decor" id="approval-decor"></div>
+    <div class="col" style="flex:1; padding:20px; position:relative; z-index:2; gap:14px;">
+      <h2 class="font-display" style="text-align:center; font-size:21px; padding-top:6px;">Photostrip kita 💗</h2>
+      <div class="grow center" style="overflow:auto;">
+        <div class="glass rise-in" id="approval-strip-wrap" style="padding:14px; border-radius: var(--r-xl);"></div>
+      </div>
+      <div class="row center" style="gap:14px; padding-bottom: calc(14px + var(--safe-bottom));">
+        <button class="btn btn-ghost" id="btn-retake" style="font-size:14.5px;">💔 Retake</button>
+        <button class="btn" id="btn-save-memory" style="font-size:14.5px;">💖 Save Our Memory</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EDITOR SCREEN ============ -->
+  <section class="screen" id="screen-editor">
+    <div class="row" style="justify-content:space-between; padding:14px 16px 6px; position:relative; z-index:6;">
+      <button class="btn-icon" id="btn-editor-back" style="width:40px;height:40px;font-size:16px;">←</button>
+      <span class="font-display" style="font-size:15px; align-self:center;">Cute Editor</span>
+      <button class="btn-icon" id="btn-editor-done" style="width:40px;height:40px;font-size:16px; background:var(--grad-button); color:white;">✓</button>
+    </div>
+
+    <div class="grow" style="position:relative; overflow-y:auto; overflow-x:hidden; padding: 14px 0; display:flex; justify-content:center;">
+      <div id="editor-canvas-wrap" style="position:relative; box-shadow: var(--shadow-lift); border-radius: 10px; overflow:visible; flex-shrink:0;">
+        <canvas id="editor-canvas"></canvas>
+        <div id="sticker-layer" style="position:absolute; inset:0; pointer-events:none;"></div>
+      </div>
+    </div>
+
+    <div id="editor-tabs" class="row" style="justify-content:space-around; padding: 6px 8px; position:relative; z-index:6;">
+      <button class="editor-tab active" data-tab="sticker">🎀<span>Sticker</span></button>
+      <button class="editor-tab" data-tab="frame">🖼️<span>Frame</span></button>
+      <button class="editor-tab" data-tab="bg">☁️<span>BG</span></button>
+      <button class="editor-tab" data-tab="filter">✨<span>Filter</span></button>
+      <button class="editor-tab" data-tab="adjust">🎛️<span>Adjust</span></button>
+    </div>
+
+    <div id="editor-panel" class="glass-strong" style="margin: 0 10px calc(12px + var(--safe-bottom)); padding: 14px; border-radius: var(--r-lg); max-height: 30vh; overflow-y:auto; position:relative; z-index:6;"></div>
+  </section>
+
+  <!-- ============ GENERATING / EXPORT LOADING ============ -->
+  <section class="screen" id="screen-generating">
+    <div class="col center" style="flex:1; gap:16px;">
+      <div style="font-size:48px;" class="pop-in">🎞️</div>
+      <p class="font-display" style="font-size:16px;">Membuat photostrip kalian...</p>
+      <div class="loader-dots"><span></span><span></span><span></span></div>
+    </div>
+  </section>
+
+  <!-- ============ SHARE SCREEN ============ -->
+  <section class="screen" id="screen-share">
+    <div class="bg-decor" id="share-decor"></div>
+    <div class="col" style="flex:1; padding:20px; gap:14px; position:relative; z-index:2;">
+      <h2 class="font-display" style="text-align:center; font-size:20px; padding-top:6px;">Photostrip Siap! 🎉</h2>
+      <div class="grow center" style="overflow:auto;">
+        <img id="final-photostrip-img" class="glass pop-in" style="max-height: 56vh; padding:10px; border-radius: var(--r-lg); background:white;" />
+      </div>
+      <div class="vstack" style="padding-bottom: calc(14px + var(--safe-bottom));">
+        <div class="row" style="gap:10px;">
+          <button class="btn grow" id="btn-download-png" style="font-size:14px; padding:14px;">⬇️ PNG</button>
+          <button class="btn btn-secondary grow" id="btn-download-jpg" style="font-size:14px; padding:14px;">⬇️ JPG</button>
+        </div>
+        <div class="row" style="gap:10px;">
+          <button class="btn btn-ghost grow" id="btn-copy-image" style="font-size:13.5px; padding:13px;">📋 Copy</button>
+          <button class="btn btn-ghost grow" id="btn-share-native" style="font-size:13.5px; padding:13px;">📤 Share</button>
+        </div>
+        <button class="btn btn-ghost" id="btn-go-ending" style="font-size:13.5px;">Selesai →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ENDING SCREEN ============ -->
+  <section class="screen" id="screen-ending" style="background: var(--grad-hero);">
+    <div class="bg-decor" id="ending-decor"></div>
+    <div class="col center" style="flex:1; padding:28px; text-align:center; gap:14px; position:relative; z-index:2;">
+      <div style="font-size:46px;" class="pop-in">💞</div>
+      <h2 class="font-display rise-in" style="font-size: clamp(20px, 6vw, 26px); line-height:1.3;">Together is my favorite<br/>place to be ❤️</h2>
+      <p class="text-soft rise-in" style="font-size:13.5px;">Our memories will never fade.</p>
+      <div class="vstack" style="margin-top:18px; width:100%; max-width:280px;">
+        <button class="btn" id="btn-start-again">🔄 Start Again</button>
+        <button class="btn btn-secondary" id="btn-download-again">⬇️ Download Again</button>
+        <button class="btn btn-ghost" id="btn-share-again">📤 Share</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div id="toast-root"></div>
+<canvas id="fx-canvas" class="fx-canvas"></canvas>
+
+<!-- Note: all sound effects and ambient music are synthesized live via WebAudio
+     in js/components/audio.js, so no binary audio files are needed here. -->
+
+<!-- Background music: place your own file at assets/audio/bgm.mp3 — see assets/audio/READ_ME.txt -->
+<audio id="bgm-audio" src="assets/audio/bgm.mp3" loop preload="auto"></audio>
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
